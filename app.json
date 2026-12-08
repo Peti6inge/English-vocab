@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Lexis",
+    "slug": "lexis",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "lexis",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.peti6inge.lexis"
+    },
+    "android": {
+      "package": "com.peti6inge.lexis",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#12161E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#12161E",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Lexis utilise votre position uniquement pour adapter le fond à la météo locale."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
