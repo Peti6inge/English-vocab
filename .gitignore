@@ -38,11 +38,22 @@ credentials.json
 credentials/*.keystore
 credentials/*.jks
 *.keystore
+!android/app/debug.keystore
 google-services.json
 
 # typescript
 *.tsbuildinfo
 
 # generated native folders
-/ios
-/android
+
+# Keep android/ committed for local APK builds (english-training style).
+# Still ignore machine-local / secret files inside it:
+android/local.properties
+android/**/local.properties
+android/keystore.properties
+android/.gradle/
+android/**/build/
+android/app/build/
+android/.idea/
+android/*.iml
+android/keystores/

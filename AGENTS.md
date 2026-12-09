@@ -29,13 +29,20 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Local APK builds (preferred)
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+This project commits `android/` on purpose (same idea as English-Training): Romain builds offline with:
+
+```bash
+npm install
+npm run build:apk
+```
+
+Do **not** send people to EAS cloud builds as the default path. Keep `scripts/assemble-*.mjs` working (auto-detect Android SDK, write `local.properties`, call Gradle).
+
+Release signing uses ignored `android/keystore.properties` (see `android/keystore.properties.example`).
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- `android/` is committed. After changing native plugins in `app.json`, regenerate carefully with `npx expo prebuild --platform android` and review the diff before committing.
+- Prefer recommended Expo modules over third-party libraries. Docs: https://docs.expo.dev/versions/latest/index.md

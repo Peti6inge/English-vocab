@@ -12,63 +12,93 @@ Application Android de révision du vocabulaire anglais (MVP, top 500 COCA), san
 - `lastReviewedAt` mis à jour à **chaque swipe**.
 - File basée sur la courbe d’oubli (D0=8h … D4=384h), indices 4→0, puis mots jamais vus.
 
-Progression stockée **localement** (AsyncStorage). Import / export CSV pour sauvegarde.
+Progression stockée **localement**. Import / export CSV pour sauvegarde.
 
-## Stack
+## Prérequis (à installer une fois)
 
-- Expo SDK 58 + Expo Router
-- React Native Gesture Handler / Reanimated
-- Open-Meteo (météo optionnelle via localisation)
+1. **Android Studio**  
+   https://developer.android.com/studio  
+   Installer avec les composants proposés par défaut (Android SDK, Platform-Tools, Build-Tools).
 
-## Développement
+2. Pendant le premier lancement d’Android Studio : **More Actions → SDK Manager**  
+   Cocher :
+   - Android SDK Platform **35** (ou celle proposée)
+   - Android SDK Build-Tools
+   - Android SDK Platform-Tools
 
-```bash
+3. **Node.js**  
+   https://nodejs.org/
+
+## Build APK (comme English-Training)
+
+Dans PowerShell, à la racine du dépôt :
+
+```powershell
+cd D:\tout_et_rien\English-vocab
 npm install
-npx expo start
+npm run build:apk
 ```
 
-## Compilation APK en local (Android)
+Aucune clé de signature n’est requise pour le build **debug**.
 
-Prérequis : JDK 17+, Android Studio / SDK, variables `ANDROID_HOME`.
+APK :
 
-### 1. Créer une clé de signature (une seule fois)
+```text
+android\app\build\outputs\apk\debug\app-debug.apk
+```
 
-Conservez cette clé : elle permet de **mettre à jour** l’APK sans désinstaller.
+Copier ce fichier sur le téléphone et l’ouvrir, ou :
 
-```bash
-mkdir -p credentials
-keytool -genkeypair -v \
-  -storetype PKCS12 \
-  -keystore credentials/lexis-release.keystore \
-  -alias lexis \
-  -keyalg RSA -keysize 2048 -validity 10000 \
+```powershell
+adb install -r android\app\build\outputs\apk\debug\app-debug.apk
+```
+
+## APK release signé (mises à jour sans désinstaller)
+
+Le keystore **ne doit jamais** être versionné. En local, créer :
+
+`android/keystore.properties`
+
+```properties
+storeFile=D:/chemin/absolu/vers/lexis-release.keystore
+storePassword=***
+keyAlias=lexis
+keyPassword=***
+```
+
+Exemple : `android/keystore.properties.example`.
+
+Créer la clé une fois :
+
+```powershell
+mkdir credentials
+keytool -genkeypair -v `
+  -storetype PKCS12 `
+  -keystore credentials\lexis-release.keystore `
+  -alias lexis `
+  -keyalg RSA -keysize 2048 -validity 10000 `
   -dname "CN=Lexis,OU=Mobile,O=Peti6inge,L=Paris,ST=IDF,C=FR"
 ```
 
-### 2. Fichier `credentials.json`
+Puis :
 
-```bash
-cp credentials.json.example credentials.json
-# renseigner keystorePassword / keyPassword
+```powershell
+npm run build:apk:release
 ```
 
-Ne jamais committer `credentials.json` ni le keystore.
+APK signé :
 
-### 3. Générer le projet natif et builder
-
-```bash
-npx expo prebuild --platform android
-npx eas-cli@latest build --platform android --profile production --local
+```text
+android\app\build\outputs\apk\release\app-release.apk
 ```
 
-L’APK signé est produit localement. Alternative Gradle après `prebuild` :
+Conservez **la même keystore** pour pouvoir mettre à jour un APK déjà installé.
 
-```bash
-cd android
-./gradlew app:assembleRelease
+## Dev JS (optionnel)
+
+```powershell
+npm start
 ```
-
-(Pour Gradle, configurez aussi `MYAPP_UPLOAD_*` dans `~/.gradle/gradle.properties` comme indiqué dans la [doc Expo](https://docs.expo.dev/guides/local-app-production/).)
 
 ## CSV
 
@@ -76,17 +106,8 @@ Colonnes :
 
 `id,rank,word,translation_fr,example,knowledge_index,last_reviewed_at`
 
-L’import fusionne la progression par `id`.
-
-## Tests
-
-```bash
-npx tsx scripts/test-queue.ts
-npm run typecheck
-```
-
 ## Identifiants Android
 
 - package : `com.peti6inge.lexis`
-- versionName : `1.0.0` (`app.json`)
-- versionCode : `1` (incrémentez à chaque release Play / sideload update)
+- versionName : `1.0.0`
+- versionCode : `1` (incrémentez à chaque release)

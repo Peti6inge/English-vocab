@@ -35,7 +35,9 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
-    "prebuild": "expo prebuild --platform android",
+    "build:apk": "node ./scripts/assemble-debug.mjs",
+    "build:apk:release": "node ./scripts/assemble-release.mjs",
+    "open": "cd android && start . || true",
     "typecheck": "tsc --noEmit",
     "test:queue": "npx tsx scripts/test-queue.ts",
     "corpus": "node scripts/generate-corpus.mjs",
