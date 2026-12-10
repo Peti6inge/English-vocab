@@ -3,20 +3,31 @@ import { Alert } from 'react-native';
 import words from '../data/words.json';
 import { exportProgressCsv, importProgressCsv } from '../lib/csv';
 import { applySwipe, buildQueue } from '../lib/queue';
-import { loadProgress, replaceProgress, upsertProgress } from '../lib/storage';
-import type { ProgressMap, StudiableWord, WordEntry } from '../types';
+import { loadProgress, replaceProgress, restoreWordProgress, upsertProgress } from '../lib/storage';
+import type { ProgressMap, StudiableWord, WordEntry, WordProgress } from '../types';
 
 const CORPUS = words as WordEntry[];
+
+type UndoSnapshot = {
+  wordId: string;
+  progressBefore: WordProgress;
+  revealedBefore: boolean;
+  hadStoredEntry: boolean;
+};
+
+const corpusById = new Map(CORPUS.map((w) => [w.id, w]));
 
 export function useVocabSession() {
   const [progress, setProgress] = useState<ProgressMap>({});
   const [ready, setReady] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [queue, setQueue] = useState<StudiableWord[]>([]);
+  const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
 
   const rebuild = useCallback((nextProgress: ProgressMap) => {
     setQueue(buildQueue(CORPUS, nextProgress));
     setRevealed(false);
+    setUndoSnapshot(null);
   }, []);
 
   useEffect(() => {
@@ -36,6 +47,7 @@ export function useVocabSession() {
   const current = queue[0] ?? null;
 
   const onReveal = useCallback(() => {
+    setUndoSnapshot(null);
     setRevealed(true);
   }, []);
 
@@ -44,13 +56,56 @@ export function useVocabSession() {
       if (!current) return;
       if (!revealed && direction === 'right') return;
 
+      setUndoSnapshot({
+        wordId: current.id,
+        progressBefore: {
+          knowledgeIndex: current.knowledgeIndex,
+          lastReviewedAt: current.lastReviewedAt,
+        },
+        revealedBefore: revealed,
+        hadStoredEntry: current.id in progress,
+      });
+
       const next = applySwipe(current, revealed, direction);
       const updated = await upsertProgress(progress, current.id, next);
       setProgress(updated);
-      rebuild(updated);
+      setQueue(buildQueue(CORPUS, updated));
+      setRevealed(false);
     },
-    [current, progress, rebuild, revealed],
+    [current, progress, revealed],
   );
+
+  const undoLastSwipe = useCallback(async () => {
+    if (!undoSnapshot) return;
+
+    const entry = corpusById.get(undoSnapshot.wordId);
+    if (!entry) {
+      setUndoSnapshot(null);
+      return;
+    }
+
+    const updated = await restoreWordProgress(
+      progress,
+      undoSnapshot.wordId,
+      undoSnapshot.progressBefore,
+      undoSnapshot.hadStoredEntry,
+    );
+    const restored: StudiableWord = { ...entry, ...undoSnapshot.progressBefore };
+    const rest = buildQueue(CORPUS, updated).filter((w) => w.id !== restored.id);
+
+    setProgress(updated);
+    setQueue([restored, ...rest]);
+    setRevealed(undoSnapshot.revealedBefore);
+    setUndoSnapshot(null);
+  }, [progress, undoSnapshot]);
+
+  const onSwipeLeft = useCallback(async () => {
+    if (undoSnapshot && !revealed) {
+      await undoLastSwipe();
+      return;
+    }
+    await commitSwipe('left');
+  }, [commitSwipe, revealed, undoLastSwipe, undoSnapshot]);
 
   const onExport = useCallback(async () => {
     try {
@@ -83,7 +138,7 @@ export function useVocabSession() {
     revealed,
     remaining,
     onReveal,
-    onSwipeLeft: () => void commitSwipe('left'),
+    onSwipeLeft,
     onSwipeRight: () => void commitSwipe('right'),
     onExport,
     onImport,

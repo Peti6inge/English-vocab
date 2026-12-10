@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AtmosphereBackground } from '../components/AtmosphereBackground';
 import { EmptyQueue } from '../components/EmptyQueue';
 import { SwipeCard } from '../components/SwipeCard';
+import { ImportExportActions } from '../components/ImportExportActions';
 import { TopBar } from '../components/TopBar';
 import { useAtmosphere } from '../hooks/useAtmosphere';
 import { useVocabSession } from '../hooks/useVocabSession';
@@ -27,8 +28,6 @@ export default function HomeScreen() {
           textColor={textColor}
           mutedColor={mutedColor}
           remaining={session.remaining}
-          onExport={session.onExport}
-          onImport={session.onImport}
         />
 
         <View style={styles.stage}>
@@ -50,6 +49,12 @@ export default function HomeScreen() {
             <EmptyQueue textColor={textColor} mutedColor={mutedColor} />
           )}
         </View>
+
+        <ImportExportActions
+          textColor={textColor}
+          onExport={session.onExport}
+          onImport={session.onImport}
+        />
       </SafeAreaView>
     </View>
   );
@@ -62,6 +67,7 @@ const styles = StyleSheet.create({
   },
   safe: {
     flex: 1,
+    justifyContent: 'space-between',
   },
   stage: {
     flex: 1,

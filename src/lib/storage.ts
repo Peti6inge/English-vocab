@@ -30,3 +30,20 @@ export async function upsertProgress(
 export async function replaceProgress(progress: ProgressMap): Promise<void> {
   await saveProgress(progress);
 }
+
+/** Restores one word's progress to a prior value (e.g. swipe undo). */
+export async function restoreWordProgress(
+  progress: ProgressMap,
+  wordId: string,
+  before: WordProgress,
+  hadStoredEntry: boolean,
+): Promise<ProgressMap> {
+  const updated = { ...progress };
+  if (hadStoredEntry) {
+    updated[wordId] = before;
+  } else {
+    delete updated[wordId];
+  }
+  await saveProgress(updated);
+  return updated;
+}
