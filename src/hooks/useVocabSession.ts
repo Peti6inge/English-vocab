@@ -100,12 +100,18 @@ export function useVocabSession() {
   }, [progress, undoSnapshot]);
 
   const onSwipeLeft = useCallback(async () => {
+    await commitSwipe('left');
+  }, [commitSwipe]);
+
+  const onSwipeRight = useCallback(async () => {
     if (undoSnapshot && !revealed) {
       await undoLastSwipe();
       return;
     }
-    await commitSwipe('left');
+    await commitSwipe('right');
   }, [commitSwipe, revealed, undoLastSwipe, undoSnapshot]);
+
+  const undoAvailable = Boolean(undoSnapshot) && !revealed;
 
   const onExport = useCallback(async () => {
     try {
@@ -139,7 +145,8 @@ export function useVocabSession() {
     remaining,
     onReveal,
     onSwipeLeft,
-    onSwipeRight: () => void commitSwipe('right'),
+    onSwipeRight,
+    undoAvailable,
     onExport,
     onImport,
   };

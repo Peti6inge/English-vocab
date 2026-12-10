@@ -16,6 +16,8 @@ import type { StudiableWord } from '../types';
 type Props = {
   word: StudiableWord;
   revealed: boolean;
+  /** Allows right pan before reveal (e.g. one-step undo on the next card). */
+  allowRightBeforeReveal?: boolean;
   onReveal: () => void;
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
@@ -29,6 +31,7 @@ const SWIPE_THRESHOLD = 120;
 export function SwipeCard({
   word,
   revealed,
+  allowRightBeforeReveal = false,
   onReveal,
   onSwipeLeft,
   onSwipeRight,
@@ -36,6 +39,7 @@ export function SwipeCard({
   mutedColor,
   cardBg,
 }: Props) {
+  const allowRight = revealed || allowRightBeforeReveal;
   const { width } = useWindowDimensions();
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -60,14 +64,13 @@ export function SwipeCard({
 
   const pan = Gesture.Pan()
     .onUpdate((e) => {
-      const allowRight = revealed;
       translateX.value = allowRight ? e.translationX : Math.min(0, e.translationX);
       translateY.value = e.translationY * 0.15;
     })
     .onEnd((e) => {
       const wentLeft = translateX.value < -SWIPE_THRESHOLD || e.velocityX < -900;
       const wentRight =
-        revealed && (translateX.value > SWIPE_THRESHOLD || e.velocityX > 900);
+        allowRight && (translateX.value > SWIPE_THRESHOLD || e.velocityX > 900);
 
       if (wentLeft) {
         translateX.value = withTiming(-width * 1.2, { duration: 220 }, () => {

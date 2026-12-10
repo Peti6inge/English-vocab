@@ -38,6 +38,7 @@ export default function HomeScreen() {
               key={session.current.id}
               word={session.current}
               revealed={session.revealed}
+              allowRightBeforeReveal={session.undoAvailable}
               onReveal={session.onReveal}
               onSwipeLeft={session.onSwipeLeft}
               onSwipeRight={session.onSwipeRight}
