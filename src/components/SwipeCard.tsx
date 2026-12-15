@@ -126,12 +126,12 @@ export function SwipeCard({
 
         <Pressable style={styles.press} onPress={onReveal}>
           <Text style={[styles.rank, { color: mutedColor }]}>#{word.rank}</Text>
-          <Text style={[styles.word, { color: textColor }]}>{word.word}</Text>
+          <Text style={[styles.word, { color: textColor }]}>{word.translationFr}</Text>
 
           {revealed ? (
             <View style={styles.reveal}>
               <Text style={[styles.translation, { color: textColor }]}>
-                {word.translationFr}
+                {word.word}
               </Text>
               <Text style={[styles.example, { color: mutedColor }]}>{word.example}</Text>
             </View>
