@@ -38,7 +38,15 @@ const immediate = applySwipe(
   'left',
   new Date(now),
 );
-assert.equal(immediate.knowledgeIndex, 5);
+assert.equal(immediate.knowledgeIndex, 2, 'pre-reveal left adds +2 from index 0');
+
+const preRevealCapped = applySwipe(
+  { ...words[1], knowledgeIndex: 4, lastReviewedAt: isoAgo(hours(400)) },
+  false,
+  'left',
+  new Date(now),
+);
+assert.equal(preRevealCapped.knowledgeIndex, 5, 'pre-reveal left is capped at max');
 
 const afterRevealUp = applySwipe(
   { ...words[3], knowledgeIndex: 0, lastReviewedAt: isoAgo(hours(9)) },

@@ -1,4 +1,4 @@
-import { REVIEW_DELAYS_HOURS } from './constants';
+import { MAX_KNOWLEDGE, REVIEW_DELAYS_HOURS } from './constants';
 import type { KnowledgeIndex, StudiableWord, WordEntry, WordProgress } from '../types';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -68,7 +68,11 @@ export function applySwipe(
     if (direction === 'right') {
       throw new Error('Right swipe is disabled before reveal');
     }
-    return { knowledgeIndex: 5, lastReviewedAt: iso };
+    const next = Math.min(
+      MAX_KNOWLEDGE,
+      current.knowledgeIndex + 2,
+    ) as KnowledgeIndex;
+    return { knowledgeIndex: next, lastReviewedAt: iso };
   }
 
   if (direction === 'left') {
