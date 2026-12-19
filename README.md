@@ -5,7 +5,7 @@ Application Android de révision du vocabulaire anglais (MVP, top 500 COCA), san
 ## Fonctionnement
 
 - Une carte affiche d’abord **uniquement le mot**.
-- **Swipe gauche immédiat** → indice de connaissance = **5** (maîtrisé, jamais resoumis).
+- **Swipe gauche immédiat** → indice de connaissance **+2** (plafond 5).
 - **Swipe droite** impossible tant que la carte n’est pas révélée.
 - **Toucher** → traduction FR + phrase d’exemple.
 - Après révélation : gauche **+1**, droite **−1** (plancher 0, plafond 5).
